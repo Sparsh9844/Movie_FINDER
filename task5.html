@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Find Your Movie</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #2c3e50;
+        color: #ffffff;
+        padding: 40px 20px;
+        text-align: center;
+      }
+
+      h1 {
+        margin-bottom: 20px;
+        color: #00ffcc;
+      }
+
+      .search-container {
+        margin-bottom: 30px;
+      }
+
+      input[type="text"] {
+        padding: 10px;
+        font-size: 16px;
+        width: 250px;
+        border: 2px solid #bdc3c7;
+        border-radius: 4px;
+        outline: none;
+      }
+
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        background-color: #00ffcc;
+        color: #2c3e50;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      button:hover {
+        background-color: #00d4aa;
+      }
+
+      #movieDetails {
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: #34495e;
+        border: 1px solid #455a64;
+        border-radius: 8px;
+        text-align: left; 
+      }
+
+      .movie-card {
+        padding: 20px;
+        overflow: auto; 
+      }
+
+      .movie-poster {
+        float: left;
+        margin-right: 20px;
+        margin-bottom: 10px;
+        border-radius: 4px;
+      }
+
+      .movie-info h2 {
+        color: #00ffcc;
+        margin-bottom: 15px;
+        font-size: 24px;
+      }
+
+      .movie-info p {
+        margin-bottom: 8px;
+        font-size: 15px;
+        line-height: 1.4;
+      }
+
+      .error-msg {
+        color: #ff6b6b;
+        padding: 20px;
+        text-align: center;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Find Your Movie</h1>
+
+    <div class="search-container">
+      <input type="text" id="movieInput" placeholder="Enter movie name..." />
+      <button id="searchButton">Search</button>
+    </div>
+
+    <div id="movieDetails"></div>
+
+    <script>
+      const button = document.querySelector("#searchButton");
+      button.addEventListener("click", () => {
+        const moviename = document.querySelector("#movieInput").value;
+
+        fetch(`https://www.omdbapi.com/?apikey=f6f5740c&t=${moviename}`)
+          .then((response) => response.json())
+          .then((data) => {
+            const movieDetails = document.querySelector("#movieDetails");
+            console.log(data);
+            movieDetails.textContent = "";
+
+            if (data.Response === "True") {
+              // Create layout wrapper containers
+              const card = document.createElement("div");
+              card.classList.add("movie-card");
+
+              const info = document.createElement("div");
+              info.classList.add("movie-info");
+
+              // Create image element
+              const poster = document.createElement("img");
+              poster.src = data.Poster;
+              poster.alt = `${data.Title} Poster`;
+              poster.style.width = "180px";
+              poster.classList.add("movie-poster");
+
+              // Create data elements
+              const title = document.createElement("h2");
+              title.textContent = `${data.Title} (${data.Year})`;
+
+              const plot = document.createElement("p");
+              plot.textContent = `Genre: ${data.Genre}`;
+
+              const director = document.createElement("p");
+              director.textContent = `Director: ${data.Director}`;
+
+              const actors = document.createElement("p");
+              actors.textContent = `Actors: ${data.Actors}`;
+
+              const Country = document.createElement("p");
+              Country.textContent = `Country: ${data.Country}`;
+
+              const releaseDate = document.createElement("p");
+              releaseDate.textContent = `Release Date: ${data.Released}`;
+
+              const boxOffice = document.createElement("p");
+              boxOffice.textContent = `Box Office: ${data.BoxOffice}`;
+
+              // Nest items systematically
+              info.append(
+                title,
+                plot,
+                director,
+                actors,
+                Country,
+                releaseDate,
+                boxOffice,
+              );
+              card.append(poster, info);
+              movieDetails.append(card);
+            } else {
+              const errorMessage = document.createElement("p");
+              errorMessage.classList.add("error-msg");
+              errorMessage.textContent =
+                "Movie name not found. Please try again";
+              movieDetails.append(errorMessage);
+            }
+          })
+          .catch((error) => {
+            console.error(error);
+            const movieDetails = document.querySelector("#movieDetails");
+            movieDetails.innerHTML = `<p class="error-msg">Something went wrong</p>`;
+          });
+      });
+    </script>
+  </body>
+</html>
